@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EthioSuq - የኢትዮጵያ ገበያ</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-logo">🛍️</div>
+        <div class="splash-title">ETHIO SUQ</div>
+        <div class="splash-sub">የኢትዮጵያ ገበያ</div>
+        <div class="splash-loader"><div class="loader-bar"></div></div>
+        <div class="splash-spinner"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================
+    MAIN APP
+    ============================================================ -->
+    <div class="app-container" id="appContainer" style="display:none;">
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <span class="logo">🛍️</span>
+                <div>
+                    <h1 id="appTitle">EthioSuq</h1>
+                    <span id="appSubtitle">የኢትዮጵያ ገበያ</span>
+                </div>
+            </div>
+            <div class="actions">
+                <div class="lang-selector">
+                    <button class="active" data-lang="am" onclick="setLanguage('am', this)">አማ</button>
+                    <button data-lang="en" onclick="setLanguage('en', this)">EN</button>
+                </div>
+                <button onclick="App.toggleTheme()" id="themeToggle" title="ጨለማ ሁነታ">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button onclick="openAuth()" id="authBtnHeader" title="ግባ / ይመዝገቡ">
+                    <i class="fas fa-user"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Admin Login -->
+        <div class="admin-login-section" id="adminLoginSection">
+            <div class="admin-title">
+                <i class="fas fa-user-shield"></i>
+                <span id="adminLoginTitle">👑 የሱፐር አስተዳዳሪ መግቢያ</span>
+                <span id="adminStatusBadge" style="display:none;">✅ ገብተዋል</span>
+                <button id="adminLogoutBtn" onclick="adminLogout()" style="display:none;">🚪 ውጣ</button>
+            </div>
+            <div class="admin-input-group" id="adminInputGroup">
+                <input type="password" id="adminPasswordInput" placeholder="🔑 የሱፐር አስተዳዳሪ የይለፍ ቃል" onkeypress="if(event.key==='Enter') adminLogin()">
+                <button onclick="adminLogin()">🔓 ግባ</button>
+            </div>
+            <div class="admin-error" id="adminError">❌ የተሳሳተ የይለፍ ቃል!</div>
+            <div class="admin-status">🔑 ለሙከራ: <strong>admin123</strong></div>
+        </div>
+
+        <!-- Pages -->
+        <div class="page active" id="pageHome">
+            <div class="search-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ምርቶችን ፈልግ..." oninput="searchProducts()">
+                </div>
+            </div>
+            <div class="categories-scroll" id="categoriesContainer">
+                <div class="cat-item active" data-cat="all" onclick="filterCategory('all', this)">📋 ሁሉም</div>
+                <div class="cat-item" data-cat="electronics" onclick="filterCategory('electronics', this)">💻 ኤሌክትሮኒክስ</div>
+                <div class="cat-item" data-cat="fashion" onclick="filterCategory('fashion', this)">👗 ልብስ</div>
+                <div class="cat-item" data-cat="shoes" onclick="filterCategory('shoes', this)">👟 ጫማ</div>
+                <div class="cat-item" data-cat="beauty" onclick="filterCategory('beauty', this)">💄 ውበት</div>
+                <div class="cat-item" data-cat="food" onclick="filterCategory('food', this)">🍕 ምግብ</div>
+                <div class="cat-item" data-cat="home" onclick="filterCategory('home', this)">🏠 ቤት</div>
+                <div class="cat-item" data-cat="sports" onclick="filterCategory('sports', this)">⚽ ስፖርት</div>
+            </div>
+            <div class="product-grid" id="productGrid"></div>
+        </div>
+
+        <div class="page" id="pageStores">
+            <div class="search-bar">
+                <div class="search-box">
+                    <i class="fas fa-store"></i>
+                    <input type="text" id="storeSearch" placeholder="ሱቆችን ፈልግ..." oninput="searchStores()">
+                </div>
+            </div>
+            <div class="store-list" id="storeList"></div>
+        </div>
+
+        <div class="page" id="pageCart">
+            <div style="padding:10px 12px 0;"><h2 style="font-size:17px;">🛒 ጋሪዬ</h2></div>
+            <div id="cartItems"></div>
+            <div class="cart-summary" id="cartSummary">
+                <div class="row"><span id="cartCountLabel">ብዛት</span><span id="cartCount">0</span></div>
+                <div class="row"><span id="cartSubtotalLabel">ጠቅላላ</span><span id="cartSubtotal">0 ብር</span></div>
+                <div class="row"><span id="cartDeliveryLabel">የማድረሻ ወጪ</span><span id="cartDelivery">0 ብር</span></div>
+                <div class="row total"><span id="cartTotalLabel">አጠቃላይ የሚከፈል</span><span class="amount" id="cartTotal">0 ብር</span></div>
+                <button class="checkout-btn" onclick="checkout()">💳 ሂሳብ አስተካክል</button>
+            </div>
+        </div>
+
+        <div class="page" id="pageOrders">
+            <div style="padding:10px 12px 0;"><h2 style="font-size:17px;">📦 ትዕዛዞቼ</h2></div>
+            <div id="ordersList"></div>
+        </div>
+
+        <div class="page" id="pageTracking">
+            <div style="padding:10px 12px 0;">
+                <h2 style="font-size:17px;">🚚 ትዕዛዝ ክትትል</h2>
+                <p style="font-size:11px;color:var(--gray);">የትዕዛዝ ቁጥር ያስገቡ</p>
+            </div>
+            <div style="padding:10px 12px;">
+                <div class="search-bar" style="padding:0;">
+                    <div class="search-box">
+                        <i class="fas fa-box"></i>
+                        <input type="text" id="trackInput" placeholder="🆔 የትዕዛዝ ቁጥር" onkeypress="if(event.key==='Enter') trackOrder()">
+                        <button onclick="trackOrder()" style="background:var(--primary);color:white;border:none;padding:5px 12px;border-radius:var(--radius-sm);cursor:pointer;font-weight:600;font-size:12px;">ክትትል</button>
+                    </div>
+                </div>
+                <div id="trackResult" style="margin-top:10px;"></div>
+            </div>
+        </div>
+
+        <div class="page" id="pageProfile">
+            <div style="padding:10px 12px 0;"><h2 style="font-size:17px;">👤 መገለጫዬ</h2></div>
+            <div style="padding:10px 12px;">
+                <div class="profile-card" id="profileCard">
+                    <div class="profile-avatar" id="profileAvatar">👤</div>
+                    <div class="profile-name" id="profileName">ተጠቃሚ</div>
+                    <div class="profile-email" id="profileEmail">user@example.com</div>
+                    <div class="profile-info">
+                        <div class="info-row"><span class="label">📱 ስልክ</span><span class="value" id="profilePhone">አልገባም</span></div>
+                        <div class="info-row"><span class="label">👤 ሚና</span><span class="value" id="profileRole">ተጠቃሚ</span></div>
+                        <div class="info-row"><span class="label">📦 ትዕዛዞች</span><span class="value" id="profileOrders">0</span></div>
+                        <div class="info-row"><span class="label">💰 ወጪ</span><span class="value" id="profileSpent">0 ብር</span></div>
+                    </div>
+                    <button onclick="logoutUser()" style="width:100%;margin-top:12px;padding:8px;background:var(--danger);color:white;border:none;border-radius:var(--radius-sm);cursor:pointer;font-weight:600;">🚪 ውጣ</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pageSeller">
+            <div style="padding:10px 12px 0;display:flex;justify-content:space-between;align-items:center;">
+                <h2 style="font-size:17px;">🏪 የሱቅ አስተዳደር</h2>
+                <button class="btn-add-product" onclick="showAddProduct()"><i class="fas fa-plus"></i> ምርት ጨምር</button>
+            </div>
+            <div class="seller-stats" id="sellerStats">
+                <div class="seller-stat"><div class="number" id="sellerProducts">0</div><div class="label">📦 ምርቶች</div></div>
+                <div class="seller-stat"><div class="number" id="sellerOrders">0</div><div class="label">📬 ትዕዛዞች</div></div>
+                <div class="seller-stat"><div class="number" id="sellerRevenue">0</div><div class="label">💰 ገቢ (ብር)</div></div>
+                <div class="seller-stat"><div class="number" id="sellerRating">0</div><div class="label">⭐ ደረጃ</div></div>
+            </div>
+            <div style="padding:0 12px;"><h3 style="font-size:14px;margin-bottom:6px;">📋 ምርቶቼ</h3><div id="sellerProductsList"></div></div>
+            <div style="padding:10px 12px;"><h3 style="font-size:14px;margin-bottom:6px;">📬 ትዕዛዞች</h3><div id="sellerOrdersList"></div></div>
+        </div>
+
+        <div class="page" id="pageAdmin">
+            <div style="padding:10px 12px 0;display:flex;justify-content:space-between;align-items:center;">
+                <h2 style="font-size:17px;color:var(--accent);">👑 የሱፐር አስተዳዳሪ ፓነል</h2>
+                <button onclick="adminLogout()" style="background:var(--danger);color:white;border:none;padding:4px 12px;border-radius:var(--radius-sm);font-size:11px;font-weight:600;cursor:pointer;">🚪 ውጣ</button>
+            </div>
+            <div class="admin-stats" id="adminStats">
+                <div class="admin-stat"><div class="number" id="adminUsers">0</div><div class="label">👥 ተጠቃሚዎች</div></div>
+                <div class="admin-stat"><div class="number" id="adminSellers">0</div><div class="label">🏪 ሻጮች</div></div>
+                <div class="admin-stat"><div class="number" id="adminOrders">0</div><div class="label">📦 ትዕዛዞች</div></div>
+                <div class="admin-stat"><div class="number" id="adminRevenue">0</div><div class="label">💰 ገቢ (ብር)</div></div>
+            </div>
+            <div style="padding:0 12px 10px;">
+                <h3 style="font-size:14px;margin-bottom:6px;">📋 የቅርብ ጊዜ ትዕዛዞች</h3>
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead><tr><th>ID</th><th>ተጠቃሚ</th><th>ድምር</th><th>ሁኔታ</th><th>ድርጊት</th></tr></thead>
+                        <tbody id="adminOrdersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div style="padding:0 12px 10px;">
+                <h3 style="font-size:14px;margin-bottom:6px;">🏪 የተመዘገቡ ሱቆች</h3>
+                <div id="adminStoresList"></div>
+            </div>
+            <div style="padding:0 12px 10px;">
+                <h3 style="font-size:14px;margin-bottom:6px;">🛡️ ለማጽደቅ የቆሙ ሻጮች</h3>
+                <div id="adminPendingSellers"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" data-page="pageHome" onclick="navigateTo('pageHome')">
+                <i class="fas fa-home"></i><span id="navHome">መነሻ</span>
+            </button>
+            <button class="nav-item" data-page="pageStores" onclick="navigateTo('pageStores')">
+                <i class="fas fa-store"></i><span id="navStores">ሱቆች</span>
+            </button>
+            <button class="nav-item" data-page="pageCart" onclick="navigateTo('pageCart')">
+                <i class="fas fa-shopping-cart"></i><span id="navCart">ጋሪ</span>
+                <span class="badge" id="cartNavBadge">0</span>
+            </button>
+            <button class="nav-item" data-page="pageOrders" onclick="navigateTo('pageOrders')">
+                <i class="fas fa-box"></i><span id="navOrders">ትዕዛዝ</span>
+            </button>
+            <button class="nav-item" data-page="pageTracking" onclick="navigateTo('pageTracking')">
+                <i class="fas fa-map-marker-alt"></i><span id="navTracking">ክትትል</span>
+            </button>
+            <button class="nav-item" data-page="pageProfile" onclick="navigateTo('pageProfile')">
+                <i class="fas fa-user"></i><span id="navProfile">መገለጫ</span>
+            </button>
+            <button class="nav-item seller-nav" data-page="pageSeller" onclick="navigateTo('pageSeller')" style="display:none;">
+                <i class="fas fa-store-alt"></i><span id="navSeller">ሻጭ</span>
+            </button>
+            <button class="nav-item admin-nav" data-page="pageAdmin" onclick="navigateTo('pageAdmin')" style="display:none;">
+                <i class="fas fa-user-shield"></i><span id="navAdmin">አስተዳዳሪ</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-box">
+            <button class="close-auth" onclick="closeAuth()">&times;</button>
+            <h2 id="authTitle">🔐 ግባ</h2>
+            <div class="auth-lang-select">
+                <button class="active" data-lang="am" onclick="setAuthLang('am', this)">አማርኛ</button>
+                <button data-lang="en" onclick="setAuthLang('en', this)">English</button>
+            </div>
+            <form id="authForm" onsubmit="handleAuth(event)">
+                <div id="loginFields">
+                    <div class="form-group">
+                        <label>📧 ኢሜይል ወይም ስልክ</label>
+                        <input type="text" id="authLoginEmail" placeholder="ኢሜይል ወይም ስልክ ያስገቡ">
+                    </div>
+                    <div class="form-group">
+                        <label>🔒 የይለፍ ቃል</label>
+                        <input type="password" id="authLoginPassword" placeholder="የይለፍ ቃል ያስገቡ">
+                    </div>
+                </div>
+                <div id="registerFields" style="display:none;">
+                    <div class="form-group"><label>🏪 የሱቅ ስም</label><input type="text" id="regStoreName" placeholder="ለምሳሌ: ቴክ ሱቅ"></div>
+                    <div class="form-group"><label>👤 ሙሉ ስም</label><input type="text" id="regFullName" placeholder="ሙሉ ስም ያስገቡ"></div>
+                    <div class="form-group"><label>📱 ስልክ ቁጥር</label><input type="tel" id="regPhone" placeholder="ለምሳሌ: 0912345678"></div>
+                    <div class="form-group"><label>📧 ኢሜይል (አማራጭ)</label><input type="email" id="regEmail" placeholder="ኢሜይል ያስገቡ"></div>
+                    <div class="form-group"><label>📍 ከተማ</label><input type="text" id="regCity" placeholder="ለምሳሌ: አዲስ አበባ"></div>
+                    <div class="form-group"><label>🏠 የሱቅ አድራሻ</label><input type="text" id="regAddress" placeholder="ሙሉ አድራሻ ያስገቡ"></div>
+                    <div class="form-group">
+                        <label>📂 የንግድ አይነት</label>
+                        <select id="regBusinessType">
+                            <option value="retail">🛒 ቸርቻሪ</option>
+                            <option value="wholesale">📦 ጅምር</option>
+                            <option value="service">💼 አገልግሎት</option>
+                            <option value="other">📋 ሌላ</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>🖼 የሱቅ ሎጎ</label><input type="text" id="regLogo" placeholder="🖼 ኢሞጂ (ለምሳሌ: 🏪)"></div>
+                    <div class="form-group"><label>🔒 የይለፍ ቃል</label><input type="password" id="regPassword" placeholder="ቢያንስ 6 ቁምፊ"></div>
+                    <div class="form-group"><label>🔒 የይለፍ ቃል ድገም</label><input type="password" id="regConfirmPassword" placeholder="የይለፍ ቃል ድገሙ"></div>
+                </div>
+                <button type="submit" class="btn-auth" id="authBtn">ግባ</button>
+            </form>
+            <div class="auth-switch">
+                <span id="authSwitchText">አካውንት የለዎትም?</span>
+                <a id="authSwitchLink" onclick="toggleAuthMode()">ይመዝገቡ</a>
+            </div>
+            <div class="auth-switch" style="margin-top:4px;">
+                <span style="font-size:10px;color:var(--gray);">🔑 ወይም በቴሌግራም ይግቡ</span>
+                <a onclick="telegramLogin()" style="color:var(--info);font-weight:600;cursor:pointer;font-size:12px;">📱 ቴሌግራም</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="auth-modal" id="addProductModal">
+        <div class="auth-box">
+            <button class="close-auth" onclick="closeAddProduct()">&times;</button>
+            <h2>➕ አዲስ ምርት</h2>
+            <form onsubmit="addProduct(event)">
+                <div class="form-group"><label>📝 የምርት ስም</label><input type="text" id="prodName" required></div>
+                <div class="form-group"><label>💰 ዋጋ (ብር)</label><input type="number" id="prodPrice" required></div>
+                <div class="form-group"><label>📦 ብዛት</label><input type="number" id="prodStock" required></div>
+                <div class="form-group">
+                    <label>📂 ምድብ</label>
+                    <select id="prodCategory">
+                        <option value="electronics">💻 ኤሌክትሮኒክስ</option>
+                        <option value="fashion">👗 ልብስ</option>
+                        <option value="shoes">👟 ጫማ</option>
+                        <option value="beauty">💄 ውበት</option>
+                        <option value="food">🍕 ምግብ</option>
+                        <option value="home">🏠 ቤት</option>
+                        <option value="sports">⚽ ስፖርት</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>🖼 ፎቶ (አማራጭ)</label><input type="text" id="prodImage" placeholder="📱 ኢሞጂ"></div>
+                <div class="form-group"><label>📝 መግለጫ</label><textarea id="prodDesc" placeholder="ስለ ምርቱ ይግለጹ..."></textarea></div>
+                <button type="submit" class="btn-auth">✅ ምርት ጨምር</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
