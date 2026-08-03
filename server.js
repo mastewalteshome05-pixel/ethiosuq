@@ -3,14 +3,12 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 require('dotenv').config();
-
 const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const storeRoutes = require('./routes/stores');
 const orderRoutes = require('./routes/orders');
 const sellerRoutes = require('./routes/sellers');
 const adminRoutes = require('./routes/admin');
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 
