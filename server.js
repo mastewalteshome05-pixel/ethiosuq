@@ -2,13 +2,16 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const TelegramBot = require('node-telegram-bot-api');
 require('dotenv').config();
+
 const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const storeRoutes = require('./routes/stores');
 const orderRoutes = require('./routes/orders');
 const sellerRoutes = require('./routes/sellers');
 const adminRoutes = require('./routes/admin');
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -40,6 +43,22 @@ app.use(express.static('public'));
 app.get('/api/health', (req, res) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
+
+// Telegram Bot Integration
+const token = process.env.TELEGRAM_BOT_TOKEN;
+if (token) {
+    const bot = new TelegramBot(token, { polling: true });
+
+    bot.on('message', (msg) => {
+        const chatId = msg.chat.id;
+        const userName = msg.from.first_name || 'Estimategue';
+        bot.sendMessage(chatId, `ሰላም ${userName}! EthioSuq ሰርቨር ጋር በሰላም ተገናኝተዋል 🚀`);
+    });
+
+    console.log('🤖 Telegram bot is running...');
+} else {
+    console.log('⚠️ TELEGRAM_BOT_TOKEN is not set in environment variables.');
+}
 
 // Error handling middleware
 app.use((err, req, res, next) => {
